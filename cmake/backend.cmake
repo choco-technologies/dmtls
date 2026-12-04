@@ -18,6 +18,11 @@ foreach(backend IN ITEMS dmtls_backend dmtls_crypto_backend)
     endif()
 endforeach()
 set(DMTLS_PSA_DIR ${dmtls_crypto_backend_SOURCE_DIR})
+if(DMOD_ARCH MATCHES "^aarch64")
+    # GCC can load vector constants in this file via ADRP even with -mcmodel=tiny.
+    set_property(SOURCE ${DMTLS_PSA_DIR}/drivers/builtin/src/ecp_curves.c
+        APPEND PROPERTY COMPILE_OPTIONS -mgeneral-regs-only)
+endif()
 # Fork archives include unchanged generated library sources from the releases.
 file(GLOB DMTLS_BACKEND_SOURCES CONFIGURE_DEPENDS
     ${dmtls_backend_SOURCE_DIR}/library/*.c
