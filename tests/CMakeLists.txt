@@ -35,7 +35,7 @@ endif()
 
 # The real TLS engine and crypto backend, with only SAL/dmosi/UTC replaced by
 # controllable host providers. OpenSSL provides an independent TLS peer.
-if(CMAKE_CROSSCOMPILING OR DMOD_ARCH MATCHES "arm")
+if(CMAKE_CROSSCOMPILING OR DMOD_ARCH MATCHES "^(arm|aarch64|xtensa)")
     if(DMTLS_BUILD_HARDWARE_PROBE)
         add_subdirectory(probe)
     endif()

@@ -5,14 +5,18 @@ on:
     types: [created]
 
 jobs:
+  discover-architectures:
+    uses: ./.github/workflows/discover-architectures.yml
+
   build-release:
+    needs: discover-architectures
     name: Build Release for ${{ matrix.arch_name }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     strategy:
       matrix:
-        arch_name: [x86_64, armv7/cortex-m4, armv7/cortex-m7]
+        arch_name: ${{ fromJSON(needs.discover-architectures.outputs.architectures) }}
 
     container:
       image: chocotechnologies/dmod:1.0.4

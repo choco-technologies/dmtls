@@ -14,8 +14,8 @@ def check(elf, dmf):
         raise ValueError('expected little-endian ELF')
     wide=elf[4]==2
     machine=struct.unpack_from('<H',elf,18)[0]
-    if (machine,wide) not in ((40,False),(62,True)):
-        raise ValueError('pointer audit currently supports ARM ELF32 and x86-64 ELF64')
+    if (machine,wide) not in ((40,False),(62,True),(183,True)):
+        raise ValueError('pointer audit currently supports ARM ELF32, AArch64 ELF64 and x86-64 ELF64')
     width=8 if wide else 4
     if len(dmf)<240 or struct.unpack_from('<I',dmf)[0]!=0x444d4f44 or struct.unpack_from('<I',dmf,4)[0]!=240 or struct.unpack_from('<I',dmf,12)[0]!=width:
         raise ValueError('expected the unchanged 240-byte module header')
@@ -31,6 +31,10 @@ def check(elf, dmf):
     allowed={'.header','.inputs','.outputs','.got'}
     absolute=(1,10,11) if wide else (2,5,6,8,38,43,44,47,48)
     relative=(0,2,4,9,24,25,26,27,28,29,41,42) if wide else (0,3,10,24,25,26,28,29,30,42,51,96,102,103)
+    if machine == 183:  # EM_AARCH64
+        absolute = (257, 258, 259)  # ABS64/32/16
+        # NONE, PREL64/32/16, LD_PREL_LO19, ADR_PREL_LO21, branches and GOT_LD_PREL19.
+        relative = (0, 260, 261, 262, 273, 274, 279, 280, 282, 283, 309)
     records=0;got=0;failures=[]
     for section in sections:
         if section[1]!=(4 if wide else 9):continue

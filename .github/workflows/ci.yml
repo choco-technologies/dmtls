@@ -5,15 +5,19 @@ on:
   pull_request:
     branches: [main, master, develop]
 jobs:
+  discover-architectures:
+    uses: ./.github/workflows/discover-architectures.yml
+
   build:
-    name: Build and test (${{ matrix.tools }})
+    needs: discover-architectures
+    name: Build and test (${{ matrix.arch_name }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        tools: [arch/x86_64, arch/armv7/cortex-m4, arch/armv7/cortex-m7]
+        arch_name: ${{ fromJSON(needs.discover-architectures.outputs.architectures) }}
     container:
       image: chocotechnologies/dmod:1.0.4
     steps:
@@ -24,10 +28,10 @@ jobs:
           apt-get install -y --no-install-recommends python3 openssl
       - name: Build
         run: |
-          cmake -S . -B build -DDMOD_TOOLS_NAME=${{ matrix.tools }}
+          cmake -S . -B build -DDMOD_TOOLS_NAME=arch/${{ matrix.arch_name }}
           cmake --build build --parallel 4
           test -f build/dmf/dmtls.dmf
           test -f build/dmf/test_dmtls.dmf
       - name: Native tests
-        if: matrix.tools == 'arch/x86_64'
+        if: matrix.arch_name == 'x86_64'
         run: ctest --test-dir build --output-on-failure

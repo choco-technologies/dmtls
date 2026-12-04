@@ -1,0 +1,25 @@
+name: Discover Architectures
+
+on:
+  workflow_call:
+    outputs:
+      architectures:
+        value: ${{ jobs.discover.outputs.architectures }}
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      architectures: ${{ steps.list-archs.outputs.architectures }}
+    steps:
+      - name: Fetch dmod architecture configurations
+        run: git clone --depth 1 --branch develop https://github.com/choco-technologies/dmod.git dmod_discovery
+
+      - name: List available architectures
+        id: list-archs
+        run: |
+          architectures=$(find dmod_discovery/configs/arch -type f -name tools-cfg.cmake -printf '%P\n' | \
+            sed 's|/tools-cfg.cmake$||' | sort | jq -Rsc 'split("\n") | map(select(length > 0))')
+          echo "architectures=$architectures" >> "$GITHUB_OUTPUT"
