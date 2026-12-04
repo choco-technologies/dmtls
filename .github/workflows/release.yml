@@ -12,7 +12,7 @@ jobs:
       contents: write
     strategy:
       matrix:
-        arch_name: [x86_64, armv7/cortex-m4, armv7/cortex-m7]
+        arch_name: [x86_64, armv7/cortex-m4, armv7/cortex-m7, armv7/cortex-a53, aarch64/cortex-a53, xtensa/esp32s3]
 
     container:
       image: chocotechnologies/dmod:1.0.4

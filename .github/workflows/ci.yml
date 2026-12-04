@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tools: [arch/x86_64, arch/armv7/cortex-m4, arch/armv7/cortex-m7]
+        tools: [arch/x86_64, arch/armv7/cortex-m4, arch/armv7/cortex-m7, arch/armv7/cortex-a53, arch/aarch64/cortex-a53, arch/xtensa/esp32s3]
     container:
       image: chocotechnologies/dmod:1.0.4
     steps:
