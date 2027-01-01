@@ -19,7 +19,7 @@ jobs:
       matrix:
         arch_name: ${{ fromJSON(needs.discover-architectures.outputs.architectures) }}
     container:
-      image: chocotechnologies/dmod:1.0.4
+      image: chocotechnologies/dmod:1.1
     steps:
       - uses: actions/checkout@v4
       - name: Install interoperability tools
